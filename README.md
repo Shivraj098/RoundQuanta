@@ -82,16 +82,6 @@ Continuous deployment is handled through Vercel's Git integration:
 
 No application secrets are required for the current client-side scope. Do not commit `.env` files, access tokens, or deployment credentials.
 
-## Repository conventions
+## Contribution workflow
 
-Use short-lived feature branches and conventional commit messages:
-
-- `feat:` user-facing capability
-- `fix:` bug fix
-- `test:` test coverage or test infrastructure
-- `refactor:` internal restructuring without behavior change
-- `docs:` documentation
-- `ci:` CI/CD or repository automation
-- `chore:` maintenance and setup
-
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for the workflow and validation expectations.
+Use short-lived feature branches and conventional commit messages (`feat`, `fix`, `test`, `refactor`, `docs`, `ci`, or `chore`). Run the quality commands above before opening a pull request. Pull requests to `main` must pass the repository quality and browser smoke-test workflows.

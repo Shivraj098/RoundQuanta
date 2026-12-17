@@ -7,14 +7,20 @@ describe('RoundQuanta application shell', () => {
     render(<App />);
 
     expect(screen.getByRole('link', { name: 'RoundQuanta home' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /make the numbers behind your design make sense/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', {
+        name: /make the numbers behind your design make sense/i,
+      }),
+    ).toBeInTheDocument();
     expect(screen.getByText('System design workload estimator')).toBeInTheDocument();
   });
 
   it('provides a relevant learning path into SystemRound', () => {
     render(<App />);
 
-    expect(screen.getByRole('link', { name: /explore systemround estimation lessons/i })).toHaveAttribute(
+    expect(
+      screen.getByRole('link', { name: /explore systemround estimation lessons/i }),
+    ).toHaveAttribute(
       'href',
       'https://thesystemround.com/learn/quick-reference/estimation',
     );

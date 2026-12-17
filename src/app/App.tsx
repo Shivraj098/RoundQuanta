@@ -25,23 +25,41 @@ export function App() {
           </span>
         </header>
 
-        <section aria-labelledby="page-title" className="flex flex-1 flex-col justify-center py-20 sm:py-28">
+        <section
+          aria-labelledby="page-title"
+          className="flex flex-1 flex-col justify-center py-20 sm:py-28"
+        >
           <p className="mb-5 text-xs font-semibold uppercase tracking-[0.22em] text-cyan-300">
             System design workload estimator
           </p>
-          <h1 className="max-w-3xl text-4xl font-semibold leading-[1.08] tracking-tight text-white sm:text-6xl" id="page-title">
+          <h1
+            className="max-w-3xl text-4xl font-semibold leading-[1.08] tracking-tight text-white sm:text-6xl"
+            id="page-title"
+          >
             Make the numbers behind your design{' '}
             <span className="text-cyan-200">make sense.</span>
           </h1>
           <p className="mt-6 max-w-2xl text-base leading-7 text-slate-400 sm:text-lg sm:leading-8">
-            RoundQuanta turns workload assumptions into understandable estimates
-            for traffic, storage, and bandwidth — with the reasoning kept visible.
+            RoundQuanta turns workload assumptions into understandable estimates for
+            traffic, storage, and bandwidth — with the reasoning kept visible.
           </p>
 
           <div className="mt-12 grid gap-3 sm:grid-cols-3">
-            <FoundationCard label="Calculation engine" value="Next phase" description="Deterministic workload calculations with explicit assumptions." />
-            <FoundationCard label="Quality baseline" value="Configured" description="Type checking, linting, automated tests, and production builds." />
-            <FoundationCard label="Release pipeline" value="Ready to connect" description="GitHub Actions CI is defined; Vercel delivery activates after repository connection." />
+            <FoundationCard
+              label="Calculation engine"
+              value="Next phase"
+              description="Deterministic workload calculations with explicit assumptions."
+            />
+            <FoundationCard
+              label="Quality baseline"
+              value="Configured"
+              description="Type checking, linting, automated tests, and production builds."
+            />
+            <FoundationCard
+              label="Release pipeline"
+              value="Ready to connect"
+              description="GitHub Actions CI is defined; Vercel delivery activates after repository connection."
+            />
           </div>
         </section>
 
@@ -72,7 +90,9 @@ function FoundationCard({ label, value, description }: FoundationCardProps) {
   return (
     <article className="rounded-2xl border border-white/10 bg-white/[0.035] p-5">
       <p className="text-xs font-medium text-slate-500">{label}</p>
-      <p className="mt-3 text-lg font-semibold tracking-tight text-slate-100">{value}</p>
+      <p className="mt-3 text-lg font-semibold tracking-tight text-slate-100">
+        {value}
+      </p>
       <p className="mt-2 text-sm leading-6 text-slate-400">{description}</p>
     </article>
   );
