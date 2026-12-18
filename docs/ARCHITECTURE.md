@@ -87,7 +87,7 @@ React application and feature components
        - unit conversions
 ```
 
-The domain must not import from `src/features`, `src/app`, React, or browser globals. Feature adapters may depend on the domain. Presentation components receive calculated values through props; they do not reimplement estimator formulas.
+The domain must not import from `src/features`, `src/app`, React, or browser globals. Feature adapters may depend on the domain. Presentation components receive calculated values through props; they do not reimplement estimator formulas. `WorkloadMetrics` includes the normalized `readRequestFraction` and `writeRequestFraction` used by the calculation engine, so the read/write visualization renders the same distribution as the traffic and storage calculations.
 
 ## 5. Workload evaluation flow
 

@@ -30,6 +30,12 @@ describe('calculateScaleComparison', () => {
       expect(result.baselineDailyActiveUsers).toBe(input.dailyActiveUsers);
       expect(result.scaledDailyActiveUsers).toBe(input.dailyActiveUsers * factor);
       expect(result.scaled.dailyRequests).toBe(result.baseline.dailyRequests * factor);
+      expect(result.scaled.readRequestFraction).toBe(
+        result.baseline.readRequestFraction,
+      );
+      expect(result.scaled.writeRequestFraction).toBe(
+        result.baseline.writeRequestFraction,
+      );
       expect(result.scaled.averageRps).toBeCloseTo(
         result.baseline.averageRps * factor,
         9,

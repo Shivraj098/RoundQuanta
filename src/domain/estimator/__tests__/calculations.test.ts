@@ -24,6 +24,8 @@ describe('calculateWorkload', () => {
     const metrics = calculateWorkload(createInput({ cacheHitRate: 0.95 }));
 
     expect(metrics.dailyRequests).toBe(20_000_000);
+    expect(metrics.readRequestFraction).toBeCloseTo(0.9, 12);
+    expect(metrics.writeRequestFraction).toBeCloseTo(0.1, 12);
     expect(metrics.averageRps).toBeCloseTo(231.4814814815, 9);
     expect(metrics.averageReadRps).toBeCloseTo(208.3333333333, 9);
     expect(metrics.averageWriteRps).toBeCloseTo(23.1481481481, 9);
@@ -45,6 +47,8 @@ describe('calculateWorkload', () => {
       }),
     );
 
+    expect(metrics.readRequestFraction).toBe(1);
+    expect(metrics.writeRequestFraction).toBe(0);
     expect(metrics.averageReadRps).toBe(metrics.averageRps);
     expect(metrics.averageWriteRps).toBe(0);
     expect(metrics.annualStorageBytes).toBe(0);
@@ -61,15 +65,25 @@ describe('calculateWorkload', () => {
       }),
     );
 
+    expect(metrics.readRequestFraction).toBe(0);
+    expect(metrics.writeRequestFraction).toBe(1);
     expect(metrics.averageReadRps).toBe(0);
     expect(metrics.averageWriteRps).toBe(metrics.averageRps);
     expect(metrics.annualStorageBytes).toBe(365_000_000);
   });
 
-  it('returns zero-valued estimates for a valid zero-traffic workload', () => {
+  it('returns zero traffic while preserving the configured mix for a zero-DAU workload', () => {
     const metrics = calculateWorkload(createInput({ dailyActiveUsers: 0 }));
 
-    expect(Object.values(metrics).every((value) => value === 0)).toBe(true);
+    expect(metrics.dailyRequests).toBe(0);
+    expect(metrics.averageRps).toBe(0);
+    expect(metrics.averageReadRps).toBe(0);
+    expect(metrics.averageWriteRps).toBe(0);
+    expect(metrics.peakRps).toBe(0);
+    expect(metrics.averageBandwidthBytesPerSecond).toBe(0);
+    expect(metrics.annualStorageBytes).toBe(0);
+    expect(metrics.readRequestFraction).toBeCloseTo(0.9, 12);
+    expect(metrics.writeRequestFraction).toBeCloseTo(0.1, 12);
   });
 
   it('uses a peak multiplier of one without changing average traffic', () => {
@@ -97,11 +111,23 @@ describe('calculateWorkload', () => {
     );
   });
 
+  it('normalizes equal ratio weights into a 50/50 request mix', () => {
+    const metrics = calculateWorkload(createInput({ readRatio: 1, writeRatio: 1 }));
+
+    expect(metrics.readRequestFraction).toBe(0.5);
+    expect(metrics.writeRequestFraction).toBe(0.5);
+    expect(metrics.readRequestFraction + metrics.writeRequestFraction).toBe(1);
+    expect(metrics.averageReadRps).toBeCloseTo(metrics.averageRps / 2, 10);
+    expect(metrics.averageWriteRps).toBeCloseTo(metrics.averageRps / 2, 10);
+  });
+
   it('normalizes very large ratio weights without overflowing their sum', () => {
     const metrics = calculateWorkload(
       createInput({ readRatio: 1e308, writeRatio: 1e308 }),
     );
 
+    expect(metrics.readRequestFraction).toBe(0.5);
+    expect(metrics.writeRequestFraction).toBe(0.5);
     expect(metrics.averageReadRps).toBeCloseTo(metrics.averageRps / 2, 10);
     expect(metrics.averageWriteRps).toBeCloseTo(metrics.averageRps / 2, 10);
   });

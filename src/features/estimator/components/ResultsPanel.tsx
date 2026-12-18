@@ -45,29 +45,16 @@ function MetricCard({ label, value, detail, emphasis = false }: MetricCardProps)
   );
 }
 
-function getRatioShares(input: NormalizedWorkloadInput) {
-  // Divide by the larger weight first to prevent overflow when summing finite
-  // but very large ratio weights.
-  const scale = Math.max(input.readRatio, input.writeRatio);
-  const scaledRead = input.readRatio / scale;
-  const scaledWrite = input.writeRatio / scale;
-  const total = scaledRead + scaledWrite;
-
-  return {
-    read: (scaledRead / total) * 100,
-    write: (scaledWrite / total) * 100,
-  };
-}
-
 export function ResultsPanel({
   input,
   metrics,
   cacheImpact,
   storageSizeMode,
 }: ResultsPanelProps) {
-  const shares = getRatioShares(input);
-  const readWidth = `${shares.read}%`;
-  const writeWidth = `${shares.write}%`;
+  const readSharePercent = metrics.readRequestFraction * 100;
+  const writeSharePercent = metrics.writeRequestFraction * 100;
+  const readWidth = `${readSharePercent}%`;
+  const writeWidth = `${writeSharePercent}%`;
   const storageSourceDescription =
     storageSizeMode === 'separate-per-write'
       ? `Using a separate stored-data assumption of ${formatBytes(input.storedBytesPerWrite)} per write.`
@@ -147,7 +134,7 @@ export function ResultsPanel({
         </div>
 
         <div
-          aria-label={`Read traffic ${formatNumber(shares.read)} percent; write traffic ${formatNumber(shares.write)} percent`}
+          aria-label={`Read traffic ${formatNumber(readSharePercent)} percent; write traffic ${formatNumber(writeSharePercent)} percent`}
           className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-white/5"
           role="img"
         >
@@ -165,7 +152,7 @@ export function ResultsPanel({
           <div>
             <div className="flex items-center gap-2 text-xs text-slate-400">
               <span aria-hidden="true" className="size-2 rounded-full bg-cyan-300" />
-              Reads · {formatNumber(shares.read)}%
+              Reads · {formatNumber(readSharePercent)}%
             </div>
             <p className="mt-1.5 text-lg font-semibold text-white">
               {formatNumber(metrics.averageReadRps)} RPS
@@ -174,7 +161,7 @@ export function ResultsPanel({
           <div>
             <div className="flex items-center gap-2 text-xs text-slate-400">
               <span aria-hidden="true" className="size-2 rounded-full bg-amber-300" />
-              Writes · {formatNumber(shares.write)}%
+              Writes · {formatNumber(writeSharePercent)}%
             </div>
             <p className="mt-1.5 text-lg font-semibold text-white">
               {formatNumber(metrics.averageWriteRps)} RPS

@@ -55,6 +55,11 @@ export type WorkloadValidationResult =
 /** Core traffic, bandwidth, and logical storage estimates. */
 export interface WorkloadMetrics {
   readonly dailyRequests: number;
+  /**
+   * Normalized request-count mix; these fractions are invariant under DAU scaling.
+   */
+  readonly readRequestFraction: number;
+  readonly writeRequestFraction: number;
   readonly averageRps: number;
   readonly averageReadRps: number;
   readonly averageWriteRps: number;

@@ -54,6 +54,8 @@ export function calculateWorkload(input: NormalizedWorkloadInput): WorkloadMetri
 
   const metrics: WorkloadMetrics = {
     dailyRequests,
+    readRequestFraction: readFraction,
+    writeRequestFraction: writeFraction,
     averageRps,
     averageReadRps,
     averageWriteRps,

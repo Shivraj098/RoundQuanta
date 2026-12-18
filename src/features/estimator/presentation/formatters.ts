@@ -4,6 +4,15 @@ const numberFormatter = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 2,
 });
 
+const fractionalNumberFormatter = new Intl.NumberFormat('en-US', {
+  maximumSignificantDigits: 4,
+});
+
+const scientificNumberFormatter = new Intl.NumberFormat('en-US', {
+  notation: 'scientific',
+  maximumSignificantDigits: 4,
+});
+
 const compactNumberFormatter = new Intl.NumberFormat('en-US', {
   notation: 'compact',
   maximumFractionDigits: 2,
@@ -15,14 +24,31 @@ function assertFiniteNonNegative(value: number, label: string): void {
   }
 }
 
+/**
+ * Keeps small non-zero rates visible with four significant digits. Values below
+ * 1e-6 use scientific notation to avoid long strings of leading zeroes; values
+ * at or above one retain the established two-decimal presentation.
+ */
 export function formatNumber(value: number): string {
   assertFiniteNonNegative(value, 'Value');
+
+  if (value === 0) {
+    return '0';
+  }
+
+  if (value < 1) {
+    return value < 0.000001
+      ? scientificNumberFormatter.format(value)
+      : fractionalNumberFormatter.format(value);
+  }
+
   return numberFormatter.format(value);
 }
 
 export function formatCompactNumber(value: number): string {
   assertFiniteNonNegative(value, 'Value');
-  return compactNumberFormatter.format(value);
+
+  return value < 1_000 ? formatNumber(value) : compactNumberFormatter.format(value);
 }
 
 /** Formats decimal bytes using SI units (1 KB = 1,000 bytes). */

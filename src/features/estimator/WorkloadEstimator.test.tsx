@@ -24,6 +24,29 @@ describe('WorkloadEstimator', () => {
     expect(
       screen.getByRole('article', { name: 'Average network bandwidth' }),
     ).toHaveTextContent('1.85 Mbps');
+    expect(
+      screen.getByRole('img', {
+        name: 'Read traffic 90 percent; write traffic 10 percent',
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('preserves meaningful precision for a small non-zero workload', () => {
+    render(<WorkloadEstimator />);
+
+    fireEvent.change(screen.getByLabelText('Daily active users (DAU)'), {
+      target: { value: '100' },
+    });
+    fireEvent.change(screen.getByLabelText('Requests per user / day'), {
+      target: { value: '1' },
+    });
+
+    expect(
+      screen.getByRole('article', { name: 'Average throughput' }),
+    ).toHaveTextContent('0.001157 RPS');
+    expect(
+      screen.getByRole('article', { name: 'Annual storage growth' }),
+    ).toHaveTextContent('3.65 MB');
   });
 
   it('recalculates metrics immediately when a workload input changes', () => {

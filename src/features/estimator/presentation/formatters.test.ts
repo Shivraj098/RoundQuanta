@@ -12,8 +12,16 @@ describe('estimator presentation formatters', () => {
     expect(formatNumber(20)).toBe('20');
   });
 
-  it('uses compact notation for large request counts', () => {
+  it('preserves useful precision for small non-zero values', () => {
+    expect(formatNumber(0)).toBe('0');
+    expect(formatNumber(0.5)).toBe('0.5');
+    expect(formatNumber(0.0011574074)).toBe('0.001157');
+    expect(formatNumber(0.0000009)).toBe('9E-7');
+  });
+
+  it('uses compact notation for large request counts without hiding small values', () => {
     expect(formatCompactNumber(20_000_000)).toBe('20M');
+    expect(formatCompactNumber(0.0011574074)).toBe('0.001157');
   });
 
   it('formats bytes using decimal SI units', () => {
@@ -22,12 +30,14 @@ describe('estimator presentation formatters', () => {
     expect(formatBytes(1_000_000)).toBe('1 MB');
     expect(formatBytes(730_000_000_000)).toBe('730 GB');
     expect(formatBytes(1_500)).toBe('1.5 KB');
+    expect(formatBytes(0.000001)).toBe('0.000001 B');
     expect(formatBytes(1_000_000_000_000_000_000)).toBe('1 EB');
   });
 
   it('formats throughput as a network bit rate', () => {
     expect(formatBandwidth(0)).toBe('0 bps');
     expect(formatBandwidth(100)).toBe('800 bps');
+    expect(formatBandwidth(0.0005)).toBe('0.004 bps');
     expect(formatBandwidth(1_000)).toBe('8 Kbps');
     expect(formatBandwidth(231_481.481)).toBe('1.85 Mbps');
     expect(formatBandwidth(694_444.444)).toBe('5.56 Mbps');
