@@ -10,18 +10,18 @@ It does not infer production behavior from telemetry. It does not predict latenc
 
 ## 2. Symbols and units
 
-| Symbol | Meaning | Unit / constraint |
-| --- | --- | --- |
-| $U$ | Daily active users (DAU) | Non-negative safe integer, users/day |
-| $q$ | Average requests per active user per day | Finite, non-negative requests/user/day |
-| $B_t$ | Average transferred payload bytes per request | Finite, non-negative decimal bytes/request |
-| $r$ | Read ratio weight | Finite, non-negative weight |
-| $w$ | Write ratio weight | Finite, non-negative weight; $r+w$ must be non-zero |
-| $P$ | Peak multiplier applied to the 24-hour average | Finite and at least 1 |
-| $h$ | Assumed cache hit rate | Fraction in $[0,1]$ |
-| $B_s$ | Stored logical bytes added per write | Finite, non-negative decimal bytes/write |
-| $T_d$ | Seconds per day | 86,400 seconds |
-| $T_y$ | Days per estimation year | 365 days |
+| Symbol | Meaning                                        | Unit / constraint                                   |
+| ------ | ---------------------------------------------- | --------------------------------------------------- |
+| $U$    | Daily active users (DAU)                       | Non-negative safe integer, users/day                |
+| $q$    | Average requests per active user per day       | Finite, non-negative requests/user/day              |
+| $B_t$  | Average transferred payload bytes per request  | Finite, non-negative decimal bytes/request          |
+| $r$    | Read ratio weight                              | Finite, non-negative weight                         |
+| $w$    | Write ratio weight                             | Finite, non-negative weight; $r+w$ must be non-zero |
+| $P$    | Peak multiplier applied to the 24-hour average | Finite and at least 1                               |
+| $h$    | Assumed cache hit rate                         | Fraction in $[0,1]$                                 |
+| $B_s$  | Stored logical bytes added per write           | Finite, non-negative decimal bytes/write            |
+| $T_d$  | Seconds per day                                | 86,400 seconds                                      |
+| $T_y$  | Days per estimation year                       | 365 days                                            |
 
 The interface accepts payload and stored-data sizes in bytes, KB, or MB. Conversions use decimal SI units:
 

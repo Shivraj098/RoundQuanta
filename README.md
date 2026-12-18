@@ -10,16 +10,16 @@ RoundQuanta is an independent learning utility. It is not an official SystemRoun
 
 RoundQuanta turns a small set of workload assumptions into a consistent estimate and lets users explore how that estimate changes under common architecture scenarios.
 
-| Capability | Description |
-| --- | --- |
-| Workload inputs | Daily active users, requests per user per day, transferred payload size, and read-to-write ratio. |
-| Traffic estimates | Daily request volume, average and peak requests per second, and read/write throughput. |
-| Bandwidth estimates | Average and peak client-facing payload bandwidth. |
-| Storage estimates | Annual logical write growth, with an optional stored-bytes-per-write assumption independent of transferred payload size. |
-| Cache analysis | Average and peak cache-served reads, origin reads, and total origin request traffic under an assumed cache hit rate. |
-| Growth comparison | Side-by-side baseline and 2×, 5×, or 10× daily-active-user scenarios while holding all other assumptions constant. |
-| Workload sharing | Versioned, self-contained URLs that restore validated workload inputs and the selected growth scenario. |
-| Calculation transparency | In-context formulas, visible assumptions, input validation, and explicit model limitations. |
+| Capability               | Description                                                                                                              |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| Workload inputs          | Daily active users, requests per user per day, transferred payload size, and read-to-write ratio.                        |
+| Traffic estimates        | Daily request volume, average and peak requests per second, and read/write throughput.                                   |
+| Bandwidth estimates      | Average and peak client-facing payload bandwidth.                                                                        |
+| Storage estimates        | Annual logical write growth, with an optional stored-bytes-per-write assumption independent of transferred payload size. |
+| Cache analysis           | Average and peak cache-served reads, origin reads, and total origin request traffic under an assumed cache hit rate.     |
+| Growth comparison        | Side-by-side baseline and 2×, 5×, or 10× daily-active-user scenarios while holding all other assumptions constant.       |
+| Workload sharing         | Versioned, self-contained URLs that restore validated workload inputs and the selected growth scenario.                  |
+| Calculation transparency | In-context formulas, visible assumptions, input validation, and explicit model limitations.                              |
 
 The estimator recalculates as valid inputs change. Incomplete or invalid values are preserved in the form, reported at the relevant field, and prevent stale or guessed results from being presented as current estimates.
 
@@ -41,28 +41,28 @@ The example workload is a starting point for exploration, not a production bench
 
 The built-in example uses the following assumptions:
 
-| Input | Value |
-| --- | ---: |
-| Daily active users | 1,000,000 |
-| Requests per user per day | 20 |
-| Average transferred payload | 1 KB (1,000 bytes) |
-| Read-to-write ratio | 9:1 |
-| Peak multiplier | 3× |
-| Cache hit rate | 0% by default |
-| Stored bytes per write | 1 KB (inherited from transferred payload) |
+| Input                       |                                     Value |
+| --------------------------- | ----------------------------------------: |
+| Daily active users          |                                 1,000,000 |
+| Requests per user per day   |                                        20 |
+| Average transferred payload |                        1 KB (1,000 bytes) |
+| Read-to-write ratio         |                                       9:1 |
+| Peak multiplier             |                                        3× |
+| Cache hit rate              |                             0% by default |
+| Stored bytes per write      | 1 KB (inherited from transferred payload) |
 
 The resulting estimates are:
 
-| Output | Estimate |
-| --- | ---: |
-| Daily requests | 20,000,000 |
-| Average throughput | 231.48 RPS |
-| Average read throughput | 208.33 RPS |
-| Average write throughput | 23.15 RPS |
-| Estimated peak throughput | 694.44 RPS |
-| Average client-facing payload bandwidth | 1.85 Mbps |
-| Peak client-facing payload bandwidth | 5.56 Mbps |
-| Annual logical storage growth | 730 GB |
+| Output                                  |   Estimate |
+| --------------------------------------- | ---------: |
+| Daily requests                          | 20,000,000 |
+| Average throughput                      | 231.48 RPS |
+| Average read throughput                 | 208.33 RPS |
+| Average write throughput                |  23.15 RPS |
+| Estimated peak throughput               | 694.44 RPS |
+| Average client-facing payload bandwidth |  1.85 Mbps |
+| Peak client-facing payload bandwidth    |  5.56 Mbps |
+| Annual logical storage growth           |     730 GB |
 
 At the default 0% cache hit rate, all 208.33 average read RPS and 23.15 average write RPS reach the origin. Under a separate 95% cache-hit scenario, approximately 197.92 average read RPS are served by cache, 10.42 average read RPS continue to the origin, and total average origin traffic (origin reads plus writes) is approximately 33.56 RPS. The cache scenario does not reduce client-facing bandwidth.
 

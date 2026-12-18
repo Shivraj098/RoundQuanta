@@ -50,21 +50,21 @@ URL parsing, URL creation, and clipboard access are confined to the feature-leve
 
 ## 3. Runtime components
 
-| Component | Responsibility | Primary location |
-| --- | --- | --- |
-| Application entry | Mounts the estimator as the product experience. | `src/app/App.tsx`, `src/main.tsx` |
-| Feature orchestrator | Owns editable form state, selected scale factor, derived evaluations, and composition of the UI. | `src/features/estimator/WorkloadEstimator.tsx` |
-| Form adapter | Converts string-backed form values into normalized domain inputs, maps validation errors to fields, and evaluates the workload. | `src/features/estimator/model/workload-form.ts` |
-| Form UI | Collects assumptions, preserves field-level editing, and displays validation feedback. | `src/features/estimator/components/WorkloadForm.tsx` |
-| Results UI | Presents traffic, bandwidth, storage, formulas, and assumptions. | `src/features/estimator/components/ResultsPanel.tsx` |
-| Cache UI | Presents cache-served reads and origin traffic without claiming cache performance or capacity. | `src/features/estimator/components/CacheImpactPanel.tsx` |
-| Scale UI | Presents baseline and scaled metrics for supported audience-growth factors. | `src/features/estimator/components/ScaleScenarioPanel.tsx` |
-| Sharing UI | Displays the generated URL and provides clipboard copy with a manual-copy fallback. | `src/features/estimator/components/ShareWorkloadControl.tsx` |
-| URL serialization | Validates, serializes, and restores a versioned workload envelope. | `src/features/estimator/sharing/workload-share.ts` |
-| Formatting | Formats numeric outputs and decimal byte/bit-rate values for display. | `src/features/estimator/presentation/formatters.ts` |
-| Domain contracts and validation | Defines workload/result contracts and runtime validation. | `src/domain/estimator/types.ts`, `validation.ts` |
-| Domain calculations | Computes throughput, bandwidth, storage, cache impact, and scale comparisons. | `src/domain/estimator/calculations.ts`, `cache.ts`, `scenarios.ts` |
-| Unit conversions and defaults | Defines time constants, decimal unit constants, supported scale factors, and example assumptions. | `src/domain/estimator/constants.ts`, `units.ts` |
+| Component                       | Responsibility                                                                                                                  | Primary location                                                   |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Application entry               | Mounts the estimator as the product experience.                                                                                 | `src/app/App.tsx`, `src/main.tsx`                                  |
+| Feature orchestrator            | Owns editable form state, selected scale factor, derived evaluations, and composition of the UI.                                | `src/features/estimator/WorkloadEstimator.tsx`                     |
+| Form adapter                    | Converts string-backed form values into normalized domain inputs, maps validation errors to fields, and evaluates the workload. | `src/features/estimator/model/workload-form.ts`                    |
+| Form UI                         | Collects assumptions, preserves field-level editing, and displays validation feedback.                                          | `src/features/estimator/components/WorkloadForm.tsx`               |
+| Results UI                      | Presents traffic, bandwidth, storage, formulas, and assumptions.                                                                | `src/features/estimator/components/ResultsPanel.tsx`               |
+| Cache UI                        | Presents cache-served reads and origin traffic without claiming cache performance or capacity.                                  | `src/features/estimator/components/CacheImpactPanel.tsx`           |
+| Scale UI                        | Presents baseline and scaled metrics for supported audience-growth factors.                                                     | `src/features/estimator/components/ScaleScenarioPanel.tsx`         |
+| Sharing UI                      | Displays the generated URL and provides clipboard copy with a manual-copy fallback.                                             | `src/features/estimator/components/ShareWorkloadControl.tsx`       |
+| URL serialization               | Validates, serializes, and restores a versioned workload envelope.                                                              | `src/features/estimator/sharing/workload-share.ts`                 |
+| Formatting                      | Formats numeric outputs and decimal byte/bit-rate values for display.                                                           | `src/features/estimator/presentation/formatters.ts`                |
+| Domain contracts and validation | Defines workload/result contracts and runtime validation.                                                                       | `src/domain/estimator/types.ts`, `validation.ts`                   |
+| Domain calculations             | Computes throughput, bandwidth, storage, cache impact, and scale comparisons.                                                   | `src/domain/estimator/calculations.ts`, `cache.ts`, `scenarios.ts` |
+| Unit conversions and defaults   | Defines time constants, decimal unit constants, supported scale factors, and example assumptions.                               | `src/domain/estimator/constants.ts`, `units.ts`                    |
 
 ## 4. Dependency direction
 
@@ -129,15 +129,15 @@ The payload is not encrypted or signed. Anyone who receives the URL can inspect 
 
 ## 7. State ownership
 
-| State | Owner | Treatment |
-| --- | --- | --- |
-| Editable workload fields | `WorkloadEstimator` | React state; values are strings or enumerated form choices. |
-| Selected scale factor | `WorkloadEstimator` | React state constrained to 2, 5, or 10. |
-| Validation result and metrics | Form adapter / domain | Derived from current form values; not separately persisted. |
-| Cache impact | Domain cache calculation | Derived from normalized workload metrics and hit-rate assumption. |
-| Scale comparison | Domain scenario calculation | Derived from normalized input and selected factor. |
-| Share URL | Sharing adapter | Derived from the current valid form state and scale factor. |
-| Clipboard status | Share control | Short-lived UI feedback only. |
+| State                         | Owner                       | Treatment                                                         |
+| ----------------------------- | --------------------------- | ----------------------------------------------------------------- |
+| Editable workload fields      | `WorkloadEstimator`         | React state; values are strings or enumerated form choices.       |
+| Selected scale factor         | `WorkloadEstimator`         | React state constrained to 2, 5, or 10.                           |
+| Validation result and metrics | Form adapter / domain       | Derived from current form values; not separately persisted.       |
+| Cache impact                  | Domain cache calculation    | Derived from normalized workload metrics and hit-rate assumption. |
+| Scale comparison              | Domain scenario calculation | Derived from normalized input and selected factor.                |
+| Share URL                     | Sharing adapter             | Derived from the current valid form state and scale factor.       |
+| Clipboard status              | Share control               | Short-lived UI feedback only.                                     |
 
 The application does not currently persist user workloads to local storage, a database, or a server-side account.
 
