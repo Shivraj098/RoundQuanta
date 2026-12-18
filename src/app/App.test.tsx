@@ -2,35 +2,32 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { App } from './App';
 
-describe('RoundQuanta application shell', () => {
-  it('communicates the product name and purpose', () => {
+describe('RoundQuanta application', () => {
+  it('communicates the product identity and estimator purpose', () => {
     render(<App />);
 
-    expect(screen.getByRole('link', { name: 'RoundQuanta home' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'RoundQuanta home' })).toHaveAttribute(
+      'href',
+      '/',
+    );
     expect(
-      screen.getByRole('heading', {
-        name: /make the numbers behind your design make sense/i,
-      }),
+      screen.getByRole('heading', { name: 'Estimate your system workload.' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('System design workload estimator')).toBeInTheDocument();
+    expect(
+      screen.getByRole('form', { name: 'Workload assumptions' }),
+    ).toBeInTheDocument();
   });
 
-  it('provides a relevant learning path into SystemRound', () => {
+  it('provides a single relevant learning path into SystemRound', () => {
     render(<App />);
 
-    expect(
-      screen.getByRole('link', { name: /explore systemround estimation lessons/i }),
-    ).toHaveAttribute(
+    const learningLink = screen.getByRole('link', {
+      name: /learn more with systemround/i,
+    });
+
+    expect(learningLink).toHaveAttribute(
       'href',
       'https://thesystemround.com/learn/quick-reference/estimation',
     );
-  });
-
-  it('does not imply that the estimator engine is already implemented', () => {
-    render(<App />);
-
-    expect(screen.getByText('Next phase')).toBeInTheDocument();
-    expect(screen.getByText('Configured')).toBeInTheDocument();
-    expect(screen.getByText('Ready to connect')).toBeInTheDocument();
   });
 });
