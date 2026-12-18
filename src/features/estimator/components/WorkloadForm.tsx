@@ -37,7 +37,7 @@ interface TextInputFieldProps {
 }
 
 const INPUT_CLASS_NAME =
-  'min-h-11 w-full rounded-xl border border-white/10 bg-slate-950/80 px-3.5 text-sm text-slate-100 outline-none transition placeholder:text-slate-600 hover:border-white/20 focus:border-cyan-300/60 focus:ring-2 focus:ring-cyan-300/15 aria-[invalid=true]:border-rose-400/60 aria-[invalid=true]:focus:ring-rose-300/10';
+  'min-h-11 w-full rounded-xl border border-white/10 bg-slate-950/80 px-3.5 text-sm text-slate-100 outline-none transition placeholder:text-slate-400 hover:border-white/20 focus:border-cyan-300/60 focus:ring-2 focus:ring-cyan-300/15 aria-[invalid=true]:border-rose-400/60 aria-[invalid=true]:focus:ring-rose-300/10';
 const SELECT_CLASS_NAME =
   'min-h-11 w-24 shrink-0 rounded-xl border border-white/10 bg-slate-950/80 px-2.5 text-sm text-slate-200 outline-none transition hover:border-white/20 focus:border-cyan-300/60 focus:ring-2 focus:ring-cyan-300/15';
 
@@ -51,7 +51,7 @@ function FieldFrame({ id, label, hint, error, children }: FieldFrameProps) {
         {label}
       </label>
       {children}
-      <p className="mt-1.5 text-xs leading-5 text-slate-500" id={hintId}>
+      <p className="mt-1.5 text-xs leading-5 text-slate-400" id={hintId}>
         {hint}
       </p>
       {error ? (
@@ -278,7 +278,7 @@ export function WorkloadForm({
           >
             Explore storage and caching
           </h3>
-          <p className="mt-1.5 text-xs leading-5 text-slate-500">
+          <p className="mt-1.5 text-xs leading-5 text-slate-400">
             These optional assumptions help estimate how stored data and a read-through
             cache affect the workload.
           </p>
@@ -322,7 +322,7 @@ export function WorkloadForm({
                   Use a separate stored data size per write
                 </label>
                 <p
-                  className="mt-1 text-xs leading-5 text-slate-500"
+                  className="mt-1 text-xs leading-5 text-slate-400"
                   id={`${storageOverrideId}-hint`}
                 >
                   Enable this when the amount persisted by a write differs from the
@@ -368,7 +368,7 @@ export function WorkloadForm({
                   </div>
                 </FieldFrame>
                 <div className="flex items-end">
-                  <p className="pb-1 text-xs leading-5 text-slate-500">
+                  <p className="pb-1 text-xs leading-5 text-slate-400">
                     The annual storage estimate uses this value for every write. It does
                     not include indexes, replication, backups or other infrastructure
                     overhead.
@@ -390,7 +390,7 @@ export function WorkloadForm({
       ) : null}
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5">
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-slate-400">
           Estimates update as you edit the assumptions.
         </p>
         <button

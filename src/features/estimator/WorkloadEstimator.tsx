@@ -198,14 +198,14 @@ export function WorkloadEstimator() {
                 Correct the highlighted workload assumptions to refresh the estimates.
                 RoundQuanta does not replace invalid or missing values with guesses.
               </p>
-              <p className="mt-5 text-xs font-medium text-slate-500">
+              <p className="mt-5 text-xs font-medium text-slate-400">
                 Your last valid assumptions are not substituted silently.
               </p>
             </section>
           )}
         </div>
 
-        <footer className="mt-8 flex flex-col gap-3 border-t border-white/10 py-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+        <footer className="mt-8 flex flex-col gap-3 border-t border-white/10 py-5 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
           <p>
             An independent learning utility for system design interview preparation.
           </p>

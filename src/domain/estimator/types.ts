@@ -79,6 +79,12 @@ export interface CacheImpactMetrics {
   readonly peakOriginReadRps: number;
   readonly averageOriginRps: number;
   readonly peakOriginRps: number;
+  /** Total origin traffic if no reads were served from cache. */
+  readonly averageOriginRpsWithoutCache: number;
+  readonly peakOriginRpsWithoutCache: number;
+  /** Share of the no-cache origin request rate removed by cache-served reads. */
+  readonly averageOriginReductionPercent: number;
+  readonly peakOriginReductionPercent: number;
 }
 
 export type ScaleFactor = 2 | 5 | 10;

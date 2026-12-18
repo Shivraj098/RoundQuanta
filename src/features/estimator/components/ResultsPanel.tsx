@@ -40,7 +40,7 @@ function MetricCard({ label, value, detail, emphasis = false }: MetricCardProps)
       <p className="mt-3 break-words text-2xl font-semibold tracking-tight text-white sm:text-3xl">
         {value}
       </p>
-      <p className="mt-2 text-xs leading-5 text-slate-500">{detail}</p>
+      <p className="mt-2 text-xs leading-5 text-slate-400">{detail}</p>
     </article>
   );
 }
@@ -104,16 +104,64 @@ export function ResultsPanel({
           value={`${formatNumber(metrics.peakRps)} RPS`}
         />
         <MetricCard
-          detail="Gross logical write growth over 365 days; physical storage overhead is excluded."
+          detail="Gross logical write growth over 365 days; not provisioned database capacity."
           label="Annual storage growth"
           value={formatBytes(metrics.annualStorageBytes)}
         />
         <MetricCard
-          detail={`Peak payload bandwidth: ${formatBandwidth(metrics.peakBandwidthBytesPerSecond)}.`}
+          detail={`Average client-facing payload rate; peak is ${formatBandwidth(
+            metrics.peakBandwidthBytesPerSecond,
+          )}. Protocol overhead is excluded.`}
           label="Average network bandwidth"
           value={formatBandwidth(metrics.averageBandwidthBytesPerSecond)}
         />
       </div>
+
+      <section
+        aria-labelledby="model-assumptions-heading"
+        className="mt-4 rounded-xl border border-white/10 bg-slate-950/35 p-4 sm:p-5"
+        role="region"
+      >
+        <div>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-cyan-300">
+            Model scope
+          </p>
+          <h3
+            className="mt-1.5 text-sm font-semibold text-slate-100"
+            id="model-assumptions-heading"
+          >
+            How to interpret these estimates
+          </h3>
+        </div>
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          <div>
+            <p className="text-xs font-semibold text-slate-200">Traffic shape</p>
+            <p className="mt-1 text-xs leading-5 text-slate-400">
+              Average RPS spreads daily requests across 24 hours. Peak RPS applies your
+              selected multiplier and keeps the same read/write mix.
+            </p>
+          </div>
+          <div>
+            <p className="text-xs font-semibold text-slate-200">Payload bandwidth</p>
+            <p className="mt-1 text-xs leading-5 text-slate-400">
+              Counts application payload bytes per request. HTTP/TLS overhead, retries,
+              transport framing and internal service fan-out are excluded.
+            </p>
+          </div>
+          <div>
+            <p className="text-xs font-semibold text-slate-200">Logical storage</p>
+            <p className="mt-1 text-xs leading-5 text-slate-400">
+              Counts each write as new logical data over 365 days. Updates, deletes,
+              retention expiry and physical database overhead are excluded.
+            </p>
+          </div>
+        </div>
+        <p className="mt-3 border-t border-white/8 pt-3 text-xs leading-5 text-slate-300">
+          Bandwidth measures bytes moving through the client-facing network path; annual
+          storage measures new logical bytes added by writes. They are separate
+          estimates and can use different size assumptions.
+        </p>
+      </section>
 
       <section
         aria-labelledby="traffic-heading"
@@ -124,7 +172,7 @@ export function ResultsPanel({
             <h3 className="text-sm font-semibold text-slate-100" id="traffic-heading">
               Average read / write traffic
             </h3>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-slate-400">
               The ratio determines how total requests are distributed.
             </p>
           </div>
@@ -168,7 +216,7 @@ export function ResultsPanel({
             </p>
           </div>
         </div>
-        <p className="mt-4 border-t border-white/8 pt-3 text-xs leading-5 text-slate-500">
+        <p className="mt-4 border-t border-white/8 pt-3 text-xs leading-5 text-slate-400">
           Peak read traffic is {formatNumber(metrics.peakReadRps)} RPS and peak write
           traffic is {formatNumber(metrics.peakWriteRps)} RPS.
         </p>
@@ -181,7 +229,7 @@ export function ResultsPanel({
           How these estimates are calculated
           <span
             aria-hidden="true"
-            className="text-slate-500 transition-transform group-open:rotate-180"
+            className="text-slate-400 transition-transform group-open:rotate-180"
           >
             ↓
           </span>
@@ -228,7 +276,7 @@ export function ResultsPanel({
             {formatNumber(cacheImpact.averageCacheServedReadRps)} RPS. Origin reads are
             the remaining eligible reads; writes continue to reach the origin.
           </p>
-          <p className="border-t border-white/10 pt-3 text-slate-500">
+          <p className="border-t border-white/10 pt-3 text-slate-400">
             Assumptions: 86,400 seconds per day; 365 days per year; decimal byte units;
             each write adds a new logical record. Updates, deletes, indexes, metadata,
             compression, replication and backups are not modelled. The peak multiplier

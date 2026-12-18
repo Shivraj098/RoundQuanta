@@ -163,7 +163,7 @@ $$
 R_{origin,avg} = R_{origin-read,avg} + R_{write,avg}
 $$
 
-The same equations are applied to peak read and write rates:
+The same equations are applied to peak read and write rates. RoundQuanta compares the resulting total origin rate with the no-cache baseline so users can distinguish a read hit-rate assumption from the total reduction in origin requests:
 
 $$
 R_{cache,peak} = R_{read,peak} \times h
@@ -177,9 +177,21 @@ $$
 R_{origin,peak} = R_{origin-read,peak} + R_{write,peak}
 $$
 
-The calculation estimates request rates served by cache and reaching the origin. It does not calculate cache memory requirements, working-set size, object size distribution, eviction, TTL behavior, invalidation, stale reads, consistency, availability, cache-node throughput, latency, or cache network bandwidth.
+The calculation estimates request rates served by cache and reaching the origin. It also reports the no-cache origin baseline (all reads plus writes) and the percentage reduction in total origin traffic:
 
-A cache hit does not eliminate the response from the client-facing network path. Therefore the cache hit rate does **not** reduce the bandwidth estimates in this product.
+$$
+R_{origin,without-cache} = R_{avg}
+$$
+
+$$
+Reduction_{origin} = \frac{R_{origin,without-cache} - R_{origin}}{R_{origin,without-cache}} \times 100
+$$
+
+When the baseline is zero, the reduction is defined as zero to avoid division by zero. This reduction is not the same as the read cache hit rate when writes are present, because writes continue to reach the origin. The comparison is applied to both average and peak rates.
+
+The calculation does not estimate cache memory requirements, working-set size, object size distribution, eviction, TTL behavior, invalidation, stale reads, consistency, availability, cache-node throughput, latency, or cache network bandwidth.
+
+A cache hit does not eliminate the response from the client-facing network path. Therefore the cache hit rate does **not** reduce the bandwidth estimates in this product. In the interface, the before/after comparison makes total origin traffic distinct from the hit rate applied only to eligible reads.
 
 ## 9. Audience-growth comparison
 

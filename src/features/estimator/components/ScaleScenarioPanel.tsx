@@ -114,7 +114,7 @@ export function ScaleScenarioPanel({
         <>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-white/10 bg-slate-950/45 p-4">
-              <p className="text-xs font-medium text-slate-500">Current audience</p>
+              <p className="text-xs font-medium text-slate-400">Current audience</p>
               <p className="mt-2 text-xl font-semibold tabular-nums text-white">
                 {formatCompactNumber(comparison.baselineDailyActiveUsers)} DAU
               </p>
@@ -138,13 +138,13 @@ export function ScaleScenarioPanel({
               <thead className="bg-slate-950/60">
                 <tr>
                   <th
-                    className="px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500"
+                    className="px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400"
                     scope="col"
                   >
                     Metric
                   </th>
                   <th
-                    className="px-3 py-3 text-right text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500"
+                    className="px-3 py-3 text-right text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400"
                     scope="col"
                   >
                     Current
@@ -210,7 +210,7 @@ export function ScaleScenarioPanel({
             </table>
           </div>
 
-          <p className="mt-4 text-xs leading-5 text-slate-500">
+          <p className="mt-4 text-xs leading-5 text-slate-400">
             This scenario changes DAU only. Requests per user, payload size, read/write
             ratio, peak multiplier, cache assumptions, and stored data per write remain
             constant. Linear workload growth does not imply that infrastructure cost or

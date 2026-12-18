@@ -28,6 +28,12 @@ describe('ShareWorkloadControl', () => {
     );
     expect(screen.getByLabelText('Shareable workload URL')).toHaveAttribute('readonly');
     expect(screen.getByRole('button', { name: 'Copy share link' })).toBeEnabled();
+    expect(
+      screen.getByText(/this URL contains readable workload assumptions/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/do not include confidential, personal, or customer data/i),
+    ).toBeInTheDocument();
   });
 
   it('copies the URL and announces a successful result', async () => {
@@ -51,6 +57,9 @@ describe('ShareWorkloadControl', () => {
     expect(screen.getByText(/share link copied/i)).toHaveTextContent(
       /share link copied/i,
     );
+    expect(
+      screen.getByText(/this URL contains readable workload assumptions/i),
+    ).toBeInTheDocument();
   });
 
   it('keeps the URL manually selectable when clipboard access fails', async () => {

@@ -27,9 +27,7 @@ export function ShareWorkloadControl({
       }
 
       await clipboard.writeText(shareUrl);
-      setCopyStatus(
-        'Share link copied. Anyone with this link can load these workload assumptions.',
-      );
+      setCopyStatus('Share link copied.');
     } catch {
       setCopyStatus(
         'Clipboard access is unavailable. Select the link above and copy it manually.',
@@ -41,7 +39,7 @@ export function ShareWorkloadControl({
     copyStatus ||
     notice ||
     unavailableReason ||
-    'The link contains your workload assumptions. No account or saved server-side data is required.';
+    'No account or saved server-side data is required.';
 
   return (
     <section
@@ -55,7 +53,7 @@ export function ShareWorkloadControl({
         >
           Share this workload
         </h2>
-        <p className="mt-1 text-xs leading-5 text-slate-500">
+        <p className="mt-1 text-xs leading-5 text-slate-400">
           Create a link that restores the current valid assumptions on another device.
         </p>
         <label className="sr-only" htmlFor="shareable-workload-url">
@@ -69,6 +67,10 @@ export function ShareWorkloadControl({
           readOnly
           value={shareUrl ?? ''}
         />
+        <p className="mt-2 rounded-lg border border-white/8 bg-slate-950/45 px-3 py-2 text-xs leading-5 text-slate-300">
+          This URL contains readable workload assumptions. Do not include confidential,
+          personal, or customer data.
+        </p>
       </div>
       <div className="mt-3 flex shrink-0 flex-col items-stretch gap-2 sm:mt-0 sm:items-end">
         <button
@@ -81,7 +83,7 @@ export function ShareWorkloadControl({
         </button>
         <p
           aria-live="polite"
-          className="max-w-xs text-xs leading-5 text-slate-500 sm:text-right"
+          className="max-w-xs text-xs leading-5 text-slate-400 sm:text-right"
         >
           {statusMessage}
         </p>

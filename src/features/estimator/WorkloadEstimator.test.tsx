@@ -82,6 +82,27 @@ describe('WorkloadEstimator', () => {
     expect(screen.queryByText('231.48 RPS')).not.toBeInTheDocument();
   });
 
+  it('recalculates from corrected values after invalid input is repaired', () => {
+    render(<WorkloadEstimator />);
+
+    const dailyActiveUsers = screen.getByLabelText('Daily active users (DAU)');
+    fireEvent.change(dailyActiveUsers, { target: { value: '' } });
+
+    expect(screen.getByRole('status')).toHaveTextContent('Estimates are paused');
+    expect(
+      screen.queryByRole('article', { name: 'Average throughput' }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.change(dailyActiveUsers, { target: { value: '2000000' } });
+
+    expect(dailyActiveUsers).toHaveAttribute('aria-invalid', 'false');
+    expect(screen.queryByText('Estimates are paused')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('article', { name: 'Average throughput' }),
+    ).toHaveTextContent('462.96 RPS');
+    expect(screen.getByRole('button', { name: 'Copy share link' })).toBeEnabled();
+  });
+
   it('updates cache-origin estimates when the assumed hit rate changes', () => {
     render(<WorkloadEstimator />);
 

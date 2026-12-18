@@ -10,7 +10,7 @@ This is a description of the current application behavior, not a guarantee about
 
 A share link stores the workload form values and selected scale factor in a versioned JSON payload carried in the `rq` URL query parameter.
 
-The payload is not encrypted, signed, or access-controlled. URL encoding is a transport representation, not confidentiality. Anyone with the link can inspect the payload and load the same assumptions.
+The payload is not encrypted, signed, or access-controlled. URL encoding is a transport representation, not confidentiality. Anyone with the link can inspect the payload and load the same assumptions. The share control states this directly beside the generated URL and advises users not to include confidential, personal, or customer data.
 
 Share URLs may be copied into clipboard history, browser history, chat or email systems, screenshots, and infrastructure logs that record request URLs. Do not place credentials, access tokens, personal data, customer identifiers, confidential business metrics, or other sensitive information in workload fields.
 

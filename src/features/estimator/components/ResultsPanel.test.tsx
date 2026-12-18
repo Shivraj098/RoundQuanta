@@ -50,6 +50,20 @@ describe('ResultsPanel', () => {
     ).toBeInTheDocument();
   });
 
+  it('makes the traffic, bandwidth and storage assumptions visible without opening the formula details', () => {
+    renderResults();
+
+    const assumptions = screen.getByRole('region', {
+      name: 'How to interpret these estimates',
+    });
+
+    expect(assumptions).toHaveTextContent(/spreads daily requests across 24 hours/i);
+    expect(assumptions).toHaveTextContent(/HTTP\/TLS overhead/i);
+    expect(assumptions).toHaveTextContent(/counts each write as new logical data/i);
+    expect(assumptions).toHaveTextContent(/bandwidth measures bytes moving/i);
+    expect(assumptions).toHaveTextContent(/annual storage measures new logical bytes/i);
+  });
+
   it('shows average read and write traffic separately', () => {
     renderResults();
 

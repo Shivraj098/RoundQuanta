@@ -22,7 +22,7 @@ function TrafficMetric({ label, value, detail }: TrafficMetricProps) {
       <p className="mt-2 break-words text-xl font-semibold tracking-tight text-white">
         {formatNumber(value)} RPS
       </p>
-      <p className="mt-1 text-[11px] leading-5 text-slate-500">{detail}</p>
+      <p className="mt-1 text-[11px] leading-5 text-slate-400">{detail}</p>
     </article>
   );
 }
@@ -50,8 +50,8 @@ export function CacheImpactPanel({ input, impact }: CacheImpactPanelProps) {
             Cache impact on origin traffic
           </h3>
           <p className="mt-1.5 max-w-xl text-xs leading-5 text-slate-400">
-            Estimates how an assumed read-through cache hit rate changes the read
-            traffic reaching the origin service.
+            Compare total request traffic reaching the origin before and after applying
+            the assumed read-through cache hit rate.
           </p>
         </div>
         <span className="rounded-md border border-violet-300/15 bg-violet-300/[0.07] px-2.5 py-1.5 text-xs font-semibold text-violet-200">
@@ -59,30 +59,67 @@ export function CacheImpactPanel({ input, impact }: CacheImpactPanelProps) {
         </span>
       </div>
 
-      <div className="mt-4 grid gap-2.5 sm:grid-cols-3">
+      <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
         <TrafficMetric
-          detail="Read requests assumed to be served by the cache."
+          detail="Eligible read requests assumed to be served by the cache."
           label="Cache-served reads · average"
           value={impact.averageCacheServedReadRps}
         />
         <TrafficMetric
-          detail="Read requests that continue to the origin."
+          detail="Eligible read requests that continue to the origin."
           label="Origin reads · average"
           value={impact.averageOriginReadRps}
         />
-        <TrafficMetric
-          detail="Origin reads plus all write requests."
-          label="Total origin traffic · average"
-          value={impact.averageOriginRps}
-        />
       </div>
+
+      <section
+        aria-label="Average origin traffic comparison"
+        className="mt-4 rounded-lg border border-white/8 bg-slate-950/35 p-3.5"
+        role="group"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-medium text-slate-300">
+            Total origin traffic · average
+          </p>
+          <p className="text-[11px] text-slate-400">Reads plus writes</p>
+        </div>
+        <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+          <div className="rounded-lg border border-white/8 bg-white/[0.025] p-3">
+            <p className="text-xs font-medium text-slate-400">Without cache</p>
+            <p className="mt-2 text-xl font-semibold tabular-nums text-slate-100">
+              {formatNumber(impact.averageOriginRpsWithoutCache)} RPS
+            </p>
+            <p className="mt-1 text-[11px] leading-5 text-slate-400">
+              All reads and writes reach the origin.
+            </p>
+          </div>
+          <div className="rounded-lg border border-violet-300/20 bg-violet-300/[0.055] p-3">
+            <p className="text-xs font-medium text-violet-200">With cache</p>
+            <p className="mt-2 text-xl font-semibold tabular-nums text-white">
+              {formatNumber(impact.averageOriginRps)} RPS
+            </p>
+            <p className="mt-1 text-[11px] leading-5 text-slate-400">
+              Remaining reads plus all writes reach the origin.
+            </p>
+          </div>
+        </div>
+        <p className="mt-3 border-t border-white/8 pt-3 text-xs leading-5 text-slate-300">
+          Estimated origin traffic reduction:{' '}
+          <span className="font-semibold text-violet-200">
+            {formatNumber(impact.averageOriginReductionPercent)}%
+          </span>{' '}
+          ({formatNumber(impact.averageCacheServedReadRps)} RPS offloaded). This is
+          lower than the read hit rate when writes contribute to total traffic, because
+          writes continue to reach the origin.
+        </p>
+      </section>
 
       <div className="mt-4 rounded-lg border border-white/8 bg-slate-950/35 p-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs font-medium text-slate-300">
             Distribution of eligible read requests
           </p>
-          <p className="text-[11px] text-slate-500">Average workload</p>
+          <p className="text-[11px] text-slate-400">Average workload</p>
         </div>
         <div
           aria-label={`Cache serves ${formatNumber(hitRatePercent)} percent of eligible reads; ${formatNumber(100 - hitRatePercent)} percent reach the origin`}
@@ -116,17 +153,20 @@ export function CacheImpactPanel({ input, impact }: CacheImpactPanelProps) {
           {formatNumber(impact.peakCacheServedReadRps)} RPS.
         </p>
         <p className="text-xs leading-5 text-slate-400">
-          <span className="font-medium text-slate-200">Peak total origin traffic:</span>{' '}
-          {formatNumber(impact.peakOriginRps)} RPS, including writes.
+          <span className="font-medium text-slate-200">Peak origin traffic:</span>{' '}
+          {formatNumber(impact.peakOriginRpsWithoutCache)} RPS without cache to{' '}
+          {formatNumber(impact.peakOriginRps)} RPS with cache{' ('}
+          {formatNumber(impact.peakOriginReductionPercent)}% reduction).
         </p>
       </div>
 
-      <p className="mt-3 text-[11px] leading-5 text-slate-500">
-        This is a traffic-offload estimate, not a cache-capacity or performance
-        prediction. It assumes every read is cache-eligible, cache misses and writes
-        reach the origin, and cache-served responses still travel to the client. It does
-        not model cache capacity, eviction, stale data, latency, consistency,
-        availability, or the memory needed to hold cached data.
+      <p className="mt-3 text-[11px] leading-5 text-slate-400">
+        The hit rate applies only to eligible reads; writes always reach the origin in
+        this model. This is a traffic-offload estimate, not a cache-capacity or
+        performance prediction. It assumes every read is cache-eligible, cache misses
+        and writes reach the origin, and cache-served responses still travel to the
+        client. It does not model cache capacity, eviction, stale data, latency,
+        consistency, availability, or the memory needed to hold cached data.
       </p>
     </section>
   );
