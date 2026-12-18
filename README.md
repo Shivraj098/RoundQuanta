@@ -10,16 +10,17 @@ RoundQuanta is an independent learning utility. It is not an official SystemRoun
 
 RoundQuanta turns a small set of workload assumptions into a consistent estimate and lets users explore how that estimate changes under common architecture scenarios.
 
-| Capability               | Description                                                                                                              |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| Workload inputs          | Daily active users, requests per user per day, transferred payload size, and read-to-write ratio.                        |
-| Traffic estimates        | Daily request volume, average and peak requests per second, and read/write throughput.                                   |
-| Bandwidth estimates      | Average and peak client-facing payload bandwidth.                                                                        |
-| Storage estimates        | Annual logical write growth, with an optional stored-bytes-per-write assumption independent of transferred payload size. |
-| Cache analysis           | Average and peak cache-served reads, origin reads, and total origin request traffic under an assumed cache hit rate.     |
-| Growth comparison        | Side-by-side baseline and 2×, 5×, or 10× daily-active-user scenarios while holding all other assumptions constant.       |
-| Workload sharing         | Versioned, self-contained URLs that restore validated workload inputs and the selected growth scenario.                  |
-| Calculation transparency | In-context formulas, visible assumptions, input validation, and explicit model limitations.                              |
+| Capability               | Description                                                                                                                     |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| Workload inputs          | Daily active users, requests per user per day, transferred payload size, and read-to-write ratio.                               |
+| Traffic estimates        | Daily request volume, average and peak requests per second, and read/write throughput.                                          |
+| Bandwidth estimates      | Average and peak client-facing payload bandwidth.                                                                               |
+| Storage estimates        | Annual logical write growth, with an optional stored-bytes-per-write assumption independent of transferred payload size.        |
+| Cache analysis           | Average and peak cache-served reads, origin reads, and total origin request traffic under an assumed cache hit rate.            |
+| Growth comparison        | Side-by-side baseline and 2×, 5×, or 10× daily-active-user scenarios while holding all other assumptions constant.              |
+| Workload sharing         | Versioned, self-contained URLs that restore validated workload inputs and the selected growth scenario.                         |
+| Estimate summaries       | Copyable plain-text summaries with assumptions, results, cache impact, growth comparison, limitations, and a reproducible link. |
+| Calculation transparency | In-context formulas, visible assumptions, input validation, and explicit model limitations.                                     |
 
 The estimator recalculates as valid inputs change. Incomplete or invalid values are preserved in the form, reported at the relevant field, and prevent stale or guessed results from being presented as current estimates.
 
@@ -34,6 +35,7 @@ The estimator recalculates as valid inputs change. Incomplete or invalid values 
 7. **Separate storage from transfer size when necessary.** Enable the stored-data override when the logical bytes added by a write differ from the average transferred payload size.
 8. **Compare audience growth.** Select 2×, 5×, or 10× to compare the current workload with a larger DAU scenario. The comparison changes DAU only.
 9. **Share a reproducible scenario.** Copy the generated URL to restore the valid assumptions and selected growth factor in another browser.
+10. **Share the reasoning.** Copy the estimate summary to include the assumptions, outputs, cache impact, selected growth scenario, model limitations, and share link in a technical discussion.
 
 The example workload is a starting point for exploration, not a production benchmark. Review every assumption before using the estimates in a design or capacity decision.
 
@@ -128,6 +130,14 @@ The repository includes `vercel.json` with the Vite build settings:
 - Output directory: `dist`
 
 Connect the repository to a Vercel project and use `main` as the production branch. Preview and production deployment behavior is managed by the Vercel Git integration. GitHub Actions independently validates code quality and browser behavior; a passing CI run is not itself proof that a Vercel project has been configured or deployed successfully.
+
+## Sharing and social previews
+
+The share control supports two distinct outputs: a versioned URL that restores the editable assumptions, and a plain-text estimate summary that can be pasted into a design discussion. The summary is derived from the same validated workload metrics shown in the interface; it does not run a separate calculation model. If clipboard access is unavailable, the summary remains available in a selectable text area.
+
+The page includes Open Graph and X/Twitter card metadata with a branded 1200 × 630 preview image at `public/roundquanta-social-card.png`. The image URL currently points to this public repository asset. Once the production domain is established, set the canonical page URL in the metadata and host the preview image on the deployed origin for a fully first-party preview.
+
+The contextual SystemRound learning card links to the estimation lesson after the estimator workflow. RoundQuanta remains an independent utility and does not represent itself as an official SystemRound product.
 
 ## Documentation
 

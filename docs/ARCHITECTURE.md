@@ -13,6 +13,7 @@ flowchart TD
     Orchestrator --> Form[Workload form adapter]
     Orchestrator --> Domain[Estimator domain]
     Orchestrator --> Sharing[Workload URL adapter]
+    Orchestrator --> Summary[Estimate summary adapter]
     Form --> Validation[Input parsing and validation]
     Validation --> Domain
     Domain --> Metrics[Workload metrics]
@@ -21,9 +22,14 @@ flowchart TD
     Metrics --> Results[Results presentation]
     Cache --> Results
     Scale --> Results
+    Metrics --> Summary
+    Cache --> Summary
+    Scale --> Summary
     Sharing --> URL[Browser URL]
     URL --> Sharing
+    Summary --> Clipboard[Clipboard or selectable summary fallback]
     Results --> User
+    Clipboard --> User
 ```
 
 ## 2. Architectural principles
@@ -59,7 +65,9 @@ URL parsing, URL creation, and clipboard access are confined to the feature-leve
 | Results UI                      | Presents traffic, bandwidth, storage, formulas, and assumptions.                                                                                              | `src/features/estimator/components/ResultsPanel.tsx`               |
 | Cache UI                        | Compares total origin traffic with and without the assumed read-through cache and presents cache-served reads without claiming cache performance or capacity. | `src/features/estimator/components/CacheImpactPanel.tsx`           |
 | Scale UI                        | Presents baseline and scaled metrics for supported audience-growth factors.                                                                                   | `src/features/estimator/components/ScaleScenarioPanel.tsx`         |
-| Sharing UI                      | Displays the generated URL and provides clipboard copy with a manual-copy fallback.                                                                           | `src/features/estimator/components/ShareWorkloadControl.tsx`       |
+| Sharing UI                      | Displays the generated URL and provides clipboard copy with a manual-copy fallback; also exposes the estimate-summary action.                                 | `src/features/estimator/components/ShareWorkloadControl.tsx`       |
+| Summary generation              | Builds a readable, deterministic text summary from validated inputs and the same metrics used by the UI.                                                      | `src/features/estimator/sharing/workload-summary.ts`               |
+| Learning pathway                | Presents the contextual link to the SystemRound estimation lesson while retaining independent-product positioning.                                            | `src/features/estimator/components/SystemRoundLearningCard.tsx`    |
 | URL serialization               | Validates, serializes, and restores a versioned workload envelope.                                                                                            | `src/features/estimator/sharing/workload-share.ts`                 |
 | Formatting                      | Formats numeric outputs and decimal byte/bit-rate values for display.                                                                                         | `src/features/estimator/presentation/formatters.ts`                |
 | Domain contracts and validation | Defines workload/result contracts and runtime validation.                                                                                                     | `src/domain/estimator/types.ts`, `validation.ts`                   |
@@ -127,7 +135,15 @@ A valid link restores the workload assumptions and selected scale factor. An abs
 
 The payload is not encrypted or signed. Anyone who receives the URL can inspect and load its assumptions. See [Security and Data Handling](SECURITY-AND-DATA-HANDLING.md).
 
-## 7. State ownership
+## 7. Estimate summary and public metadata
+
+`createWorkloadSummary` receives the normalized workload input, the calculated workload metrics, cache impact, and an optional scale comparison and share URL. It formats those supplied values into a plain-text document. It does not repeat workload, cache, or scaling calculations. The sharing control copies the text through the Clipboard API and reveals a selectable text area if clipboard access is denied. Summary generation remains local; no summary is sent to a service.
+
+The static document head declares the product title, description, Open Graph type and description, and X/Twitter card metadata. A branded social preview image is stored in `public/roundquanta-social-card.png`. The current image URL references the public repository asset because a production domain has not yet been established. Before launch, update the canonical URL and image URL to the deployed origin.
+
+`SystemRoundLearningCard` provides a contextual next step to the estimation lesson after the main workload workflow. It does not gate the estimator or imply that RoundQuanta is an official SystemRound product.
+
+## 8. State ownership
 
 | State                         | Owner                       | Treatment                                                                                                                              |
 | ----------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -141,7 +157,7 @@ The payload is not encrypted or signed. Anyone who receives the URL can inspect 
 
 The application does not currently persist user workloads to local storage, a database, or a server-side account.
 
-## 8. Quality strategy
+## 9. Quality strategy
 
 The test suite is organized by responsibility:
 
@@ -153,13 +169,13 @@ The test suite is organized by responsibility:
 
 The corresponding configuration is in `vitest.config.ts`, `playwright.config.ts`, and `.github/workflows/ci.yml`.
 
-## 9. Deployment topology
+## 10. Deployment topology
 
 The application is built as static assets by Vite and is configured for Vercel with `dist` as the output directory. The browser downloads the static application and performs workload evaluation locally. No application server or persistent data service is required by the current runtime architecture.
 
 GitHub Actions runs quality checks and browser smoke tests on pull requests and pushes to `main`. Vercel deployment is configured separately through the Vercel project and its Git integration.
 
-## 10. Extension boundaries
+## 11. Extension boundaries
 
 Future capabilities should preserve the existing boundaries:
 

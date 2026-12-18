@@ -82,7 +82,15 @@ This document records the main technical decisions that shape RoundQuanta. It de
 
 **Consequences:** Every result remains traceable to explicit assumptions and formulas. Any future input-assistance feature must preserve validation and user review before calculation.
 
-## 11. Layered automated verification
+## 11. Plain-text estimate summaries and static social metadata
+
+**Decision:** Provide an explicit copy-summary action derived from the current validated evaluation, and use a static branded social preview for the product page.
+
+**Context:** A URL is useful for restoring the form, but it is not always convenient to inspect or paste into a design discussion. A readable summary lets an engineer communicate both the assumptions and the derived results. A static preview improves how the product is presented when its page is shared.
+
+**Consequences:** The summary formatter consumes the same domain outputs used by the interface and does not maintain a second formula implementation. Clipboard access is opt-in and local; a selectable fallback is provided. Social metadata uses generic product information and example metrics only. The production canonical URL and preview image should move to the deployed origin when the public domain is known.
+
+## 12. Layered automated verification
 
 **Decision:** Use domain tests, form-model tests, component tests, browser smoke tests, type checking, linting, formatting checks, coverage thresholds, and production builds.
 

@@ -6,6 +6,14 @@ test('the estimator loads with its product identity and reference results', asyn
   await page.goto('/');
 
   await expect(page).toHaveTitle('RoundQuanta — System Design Workload Estimator');
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+    'content',
+    'RoundQuanta — System Design Workload Estimator',
+  );
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    'content',
+    /roundquanta-social-card\.png$/,
+  );
   await expect(
     page.getByRole('heading', { name: 'Estimate your system workload.' }),
   ).toBeVisible();
@@ -14,7 +22,7 @@ test('the estimator loads with its product identity and reference results', asyn
     '231.48 RPS',
   );
   await expect(
-    page.getByRole('link', { name: /learn more with systemround/i }),
+    page.getByRole('link', { name: /explore estimation lessons/i }),
   ).toHaveAttribute(
     'href',
     'https://thesystemround.com/learn/quick-reference/estimation',
@@ -72,7 +80,11 @@ test('cache and storage assumptions update their corresponding estimates', async
   ).toContainText('1.46 TB');
 });
 
-test('a copied workload URL restores the exact assumptions', async ({ page }) => {
+test('a copied workload URL restores the exact assumptions', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/');
   await page.getByLabel('Daily active users (DAU)').fill('2500000');
   await page.getByLabel('Requests per user / day').fill('12');
@@ -93,6 +105,32 @@ test('a copied workload URL restores the exact assumptions', async ({ page }) =>
     'true',
   );
   await expect(page.getByText(/Shared workload loaded/)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Copy estimate summary' }).click();
+  await expect(page.getByText('Estimate summary copied.')).toBeVisible();
+  const summary = await page.evaluate(() => navigator.clipboard.readText());
+  expect(summary).toContain('Daily active users: 2.5M');
+  expect(summary).toContain('Cache hit rate assumption: 87.5%');
+  expect(summary).toContain('AUDIENCE GROWTH SCENARIO (5×)');
+});
+
+test('the estimate summary can be copied for a design discussion', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/');
+
+  await page.getByRole('button', { name: '5× users' }).click();
+  await page.getByRole('button', { name: 'Copy estimate summary' }).click();
+
+  await expect(page.getByText('Estimate summary copied.')).toBeVisible();
+
+  const summary = await page.evaluate(() => navigator.clipboard.readText());
+  expect(summary).toContain('ROUNDQUANTA | SYSTEM DESIGN WORKLOAD ESTIMATE');
+  expect(summary).toContain('Average throughput: 231.48 RPS');
+  expect(summary).toContain('AUDIENCE GROWTH SCENARIO (5×)');
+  expect(summary).toContain('REPRODUCIBLE WORKLOAD LINK');
 });
 
 test('scale comparison responds to the selected growth factor', async ({ page }) => {

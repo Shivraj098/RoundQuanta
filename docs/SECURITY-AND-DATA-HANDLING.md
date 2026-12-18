@@ -37,9 +37,9 @@ This prevents unrelated URL state from being copied into the share link. It does
 
 ## 5. Browser permissions and external services
 
-The share control uses the browser Clipboard API when available. If clipboard access is unavailable or denied, the generated URL remains selectable for manual copying.
+The share control uses the browser Clipboard API when available. If clipboard access is unavailable or denied, the generated URL remains selectable for manual copying. The estimate-summary action follows the same model: its plain-text content is assembled locally from the current validated workload and calculated results, copied only after an explicit user action, and exposed in a selectable text area if clipboard access is denied. The summary can include the versioned share URL, so it carries the same workload-assumption disclosure as the URL itself. RoundQuanta does not transmit the summary to a third-party service.
 
-The application includes an optional outbound link to SystemRound learning content. RoundQuanta is independent and does not represent that external service as part of its own runtime or data store.
+The application includes an outbound link to SystemRound learning content and a static public social-preview image. The preview image contains only generic product branding and illustrative example metrics; it does not include a user workload. Social metadata does not transmit workload inputs. RoundQuanta is independent and does not represent that external service as part of its own runtime or data store.
 
 The current product scope does not require runtime application secrets. Deployment credentials belong in the hosting provider's configuration and must not be committed to the repository.
 

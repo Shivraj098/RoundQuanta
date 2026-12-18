@@ -7,6 +7,7 @@ import {
 import { ResultsPanel } from './components/ResultsPanel';
 import { ScaleScenarioPanel } from './components/ScaleScenarioPanel';
 import { ShareWorkloadControl } from './components/ShareWorkloadControl';
+import { SystemRoundLearningCard } from './components/SystemRoundLearningCard';
 import { WorkloadForm } from './components/WorkloadForm';
 import {
   createInitialWorkloadFormValues,
@@ -15,10 +16,8 @@ import {
   type WorkloadFormValues,
 } from './model/workload-form';
 import { createWorkloadShareUrl, readWorkloadShare } from './sharing/workload-share';
+import { createWorkloadSummary } from './sharing/workload-summary';
 import type { WorkloadShareReadResult } from './sharing/workload-share';
-
-const ESTIMATION_LEARNING_URL =
-  'https://thesystemround.com/learn/quick-reference/estimation';
 
 const DEFAULT_SCALE_FACTOR: ScaleFactor = 2;
 
@@ -81,6 +80,19 @@ export function WorkloadEstimator() {
     return createWorkloadShareUrl(window.location.href, values, scaleFactor);
   }, [evaluation, scaleFactor, values]);
   const shareUrl = shareUrlResult?.ok ? shareUrlResult.url : null;
+  const summaryText = useMemo(() => {
+    if (!evaluation.valid) {
+      return null;
+    }
+
+    return createWorkloadSummary({
+      input: evaluation.input,
+      metrics: evaluation.metrics,
+      cacheImpact: evaluation.cacheImpact,
+      ...(scaleScenario.valid ? { scaleComparison: scaleScenario.comparison } : {}),
+      ...(shareUrl ? { shareUrl } : {}),
+    });
+  }, [evaluation, scaleScenario, shareUrl]);
   const shareUnavailableReason = !evaluation.valid
     ? 'Correct the highlighted workload assumptions before creating a share link.'
     : shareUrlResult && !shareUrlResult.ok
@@ -149,6 +161,7 @@ export function WorkloadEstimator() {
           <ShareWorkloadControl
             key={shareUrl ?? 'unavailable'}
             shareUrl={shareUrl}
+            summaryText={summaryText}
             {...(shareNotice ? { notice: shareNotice } : {})}
             {...(shareUnavailableReason
               ? { unavailableReason: shareUnavailableReason }
@@ -205,19 +218,13 @@ export function WorkloadEstimator() {
           )}
         </div>
 
-        <footer className="mt-8 flex flex-col gap-3 border-t border-white/10 py-5 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+        <SystemRoundLearningCard />
+
+        <footer className="mt-8 border-t border-white/10 py-5 text-xs text-slate-400">
           <p>
-            An independent learning utility for system design interview preparation.
+            RoundQuanta is an independent learning utility for system design interview
+            preparation.
           </p>
-          <a
-            className="w-fit rounded-sm text-cyan-200 underline decoration-cyan-200/30 underline-offset-4 transition hover:text-cyan-100 hover:decoration-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
-            href={ESTIMATION_LEARNING_URL}
-            rel="noreferrer"
-            target="_blank"
-          >
-            Learn more with SystemRound
-            <span aria-hidden="true"> ↗</span>
-          </a>
         </footer>
       </div>
     </main>

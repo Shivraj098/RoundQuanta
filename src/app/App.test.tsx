@@ -22,7 +22,7 @@ describe('RoundQuanta application', () => {
     render(<App />);
 
     const learningLink = screen.getByRole('link', {
-      name: /learn more with systemround/i,
+      name: /explore estimation lessons/i,
     });
 
     expect(learningLink).toHaveAttribute(

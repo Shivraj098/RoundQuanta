@@ -75,6 +75,9 @@ describe('WorkloadEstimator', () => {
     });
 
     expect(screen.getByRole('status')).toHaveTextContent('Estimates are paused');
+    expect(
+      screen.getByRole('button', { name: 'Copy estimate summary' }),
+    ).toBeDisabled();
     expect(screen.getByLabelText('Daily active users (DAU)')).toHaveAttribute(
       'aria-invalid',
       'true',
@@ -169,7 +172,7 @@ describe('WorkloadEstimator', () => {
     render(<WorkloadEstimator />);
 
     expect(
-      screen.getByRole('link', { name: /learn more with systemround/i }),
+      screen.getByRole('link', { name: /explore estimation lessons/i }),
     ).toHaveAttribute(
       'href',
       'https://thesystemround.com/learn/quick-reference/estimation',
@@ -196,6 +199,19 @@ describe('WorkloadEstimator', () => {
     expect(screen.getByText('5M DAU')).toBeInTheDocument();
     expect(screen.getByText('1,157.41 RPS')).toBeInTheDocument();
     expect(screen.getByText('3.65 TB')).toBeInTheDocument();
+  });
+
+  it('offers a readable estimate summary for the active workload', () => {
+    render(<WorkloadEstimator />);
+
+    expect(screen.getByRole('button', { name: 'Copy estimate summary' })).toBeEnabled();
+
+    fireEvent.click(screen.getByRole('button', { name: '5× users' }));
+
+    const summaryText = screen.getByRole('button', {
+      name: 'Copy estimate summary',
+    });
+    expect(summaryText).toBeEnabled();
   });
 
   it('restores a valid shared workload from the current URL', () => {
