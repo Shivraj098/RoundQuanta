@@ -81,6 +81,8 @@ export type ScaleFactor = 2 | 5 | 10;
 /** Side-by-side baseline and scaled workload results. */
 export interface ScaleComparison {
   readonly factor: ScaleFactor;
+  readonly baselineDailyActiveUsers: number;
+  readonly scaledDailyActiveUsers: number;
   readonly baseline: WorkloadMetrics;
   readonly scaled: WorkloadMetrics;
 }
