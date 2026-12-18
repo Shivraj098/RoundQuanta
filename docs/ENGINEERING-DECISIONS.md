@@ -1,31 +1,91 @@
-# Engineering decisions
+# Engineering Decisions
 
-## Phase 1 decisions
+This document records the main technical decisions that shape RoundQuanta. It describes the current product architecture and the reasons for its constraints; it is not a change log.
 
-### Vite instead of a full-stack framework
+## 1. Client-side application with static delivery
 
-The v1 estimator is a client-side utility. Its calculations do not require a server, database, authentication, or server rendering. Vite keeps the development and deployment model small and direct.
+**Decision:** Keep workload evaluation in the browser and deliver the application as static assets.
 
-### Domain logic remains framework-independent
+**Context:** The current product evaluates user-supplied assumptions with deterministic arithmetic. It does not need account management, server-side computation, collaboration, or persistent storage to provide its core value.
 
-Calculation and validation code will be pure TypeScript functions. React components will gather inputs and render results, but will not own formulas. This makes core logic easier to test and prevents UI refactors from changing calculation behavior.
+**Consequences:** The runtime has a small operational footprint and does not require an application API or database. Workloads remain in browser state unless a user shares a URL. Future requirements for persistence, identity, collaboration, or centralized telemetry would require a deliberate architecture and data-handling review rather than an incidental backend addition.
 
-### Deterministic calculations; AI is future scope
+## 2. Pure TypeScript calculation domain
 
-Version one will produce estimates with deterministic code. A future AI-assisted input mode may extract structured assumptions from natural-language descriptions, but users must review those values and the calculation engine must remain deterministic.
+**Decision:** Keep workload types, validation, unit conversion, and calculation functions independent of React and browser APIs.
 
-### No backend or database in v1
+**Context:** Calculation correctness is more important than UI implementation details. A formula embedded in a component is harder to test in isolation and easier to duplicate inconsistently.
 
-Shareable workload configurations will be represented by versioned URL parameters. This supports sharing without accounts, persistence infrastructure, or a server-side API.
+**Consequences:** Domain operations accept explicit inputs and return explicit results. They can be tested without rendering the application. UI components display domain outputs and do not recalculate domain formulas.
 
-### CI and CD responsibilities
+## 3. Strict form adapter and string-backed input state
 
-GitHub Actions validates code on pull requests and pushes to `main`. Vercel Git integration provides preview deployments for pull requests and production deployment from `main`. This avoids storing deployment tokens in GitHub Actions for a static Vite application.
+**Decision:** Store editable form values as strings and convert them only at the form-model boundary. Validate the result before calculation.
 
-### Testing layers
+**Context:** Browser inputs are often temporarily empty or partially edited. Eager numeric coercion can turn an empty string into zero or create `NaN`, hiding the difference between an incomplete value and a valid zero.
 
-- Vitest + React Testing Library: fast domain/component tests.
-- Playwright: a small number of browser-level critical-path checks.
-- Production build: catches bundling and type-check issues before deploy.
+**Consequences:** Users can edit naturally without the application silently inventing values. Invalid fields are identified and current results are paused. The domain contract remains numeric and normalized.
 
-Tests should assert meaningful behavior and invariants, not implementation details or arbitrary coverage counts.
+## 4. Decimal units throughout the estimator
+
+**Decision:** Use decimal SI units for byte sizes and network rates (1 KB = 1,000 bytes; 1 Mbps = 1,000,000 bits/s).
+
+**Context:** The estimator is modelling data transfer and storage quantities, and the presentation layer should use one consistent unit convention.
+
+**Consequences:** Unit conversions are explicit and consistent across payloads, storage, and bandwidth. Values should not be compared directly with reports that use binary KiB/MiB/GiB unless converted to the same unit system.
+
+## 5. Separate transferred bytes from stored bytes per write
+
+**Decision:** Model average transferred payload bytes per request separately from logical bytes added by each write. When no override is supplied, stored bytes per write inherit the transferred payload size.
+
+**Context:** Request payload size and persisted record size are related in some systems but are not necessarily equal. Treating them as one quantity makes storage estimates misleading for APIs that accept small commands but persist larger records, or transfer large representations while storing compact state.
+
+**Consequences:** Bandwidth uses transferred bytes per request. Annual storage uses stored bytes per write. The user must supply a separate storage assumption when the inherited value is not representative.
+
+## 6. Peak load is an explicit multiplier
+
+**Decision:** Calculate peak throughput by multiplying the 24-hour average rate by a user-configurable factor with a minimum of 1.
+
+**Context:** A generic workload estimator cannot infer an application's temporal traffic distribution from DAU and daily request frequency alone.
+
+**Consequences:** The factor makes the peak assumption visible and adjustable. It is not presented as a measured percentile or a traffic forecast. Production planning should use observed peak-to-average ratios or an explicitly justified scenario.
+
+## 7. Cache analysis estimates request offload, not cache performance
+
+**Decision:** Apply the assumed hit rate to eligible reads; route misses and all writes to the origin; leave client-facing bandwidth unchanged.
+
+**Context:** A hit-rate assumption is sufficient for a first-order request-offload calculation, but it does not describe memory capacity, latency, consistency, eviction, or the cache's own network path.
+
+**Consequences:** The product reports cache-served reads, origin reads, and total origin request traffic. It does not claim to predict cache sizing or performance. Cached responses still travel to the client, so they remain part of client-facing bandwidth.
+
+## 8. Growth scenarios change DAU only
+
+**Decision:** Support fixed factors of 2×, 5×, and 10× and hold all other assumptions constant.
+
+**Context:** A useful comparison needs to isolate the effect of audience growth instead of silently changing request behavior, payload size, or cache assumptions at the same time.
+
+**Consequences:** The output is a controlled workload comparison. Proportional changes in the model must not be interpreted as proof that infrastructure capacity, cost, or operational complexity will scale linearly.
+
+## 9. Shareable workloads use a versioned URL envelope
+
+**Decision:** Serialize valid form assumptions and the selected scale factor into a versioned `rq` query parameter.
+
+**Context:** Users need to reproduce and discuss scenarios without accounts or server-side persistence.
+
+**Consequences:** Links are portable and self-contained, but the contents are visible to anyone who receives the URL. The parser enforces length limits, exact field sets, supported enumerations, a known payload version, and the same workload validation used for manual input. Incompatible future payload changes require an explicit versioning policy.
+
+## 10. Deterministic calculations are the source of truth
+
+**Decision:** Keep displayed estimates derived from deterministic domain functions. Natural-language interpretation or other assisted input modes, if introduced later, must produce reviewable assumptions rather than replace the calculation engine.
+
+**Context:** Users need to understand why an estimate has a particular value and to reproduce it with the same inputs.
+
+**Consequences:** Every result remains traceable to explicit assumptions and formulas. Any future input-assistance feature must preserve validation and user review before calculation.
+
+## 11. Layered automated verification
+
+**Decision:** Use domain tests, form-model tests, component tests, browser smoke tests, type checking, linting, formatting checks, coverage thresholds, and production builds.
+
+**Context:** Each layer detects a different class of regression. Pure-function tests verify arithmetic and invariants; component tests verify accessible interactions; browser tests exercise critical paths in a real browser.
+
+**Consequences:** Changes should include tests at the level where behavior is introduced. Coverage is a quality signal, not a substitute for meaningful assertions or boundary-case analysis.
